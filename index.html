@@ -1,0 +1,1013 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VELTRA Motors — El futuro se conduce</title>
+  <meta name="description" content="Vehículos eléctricos de alto rendimiento. Configura tu VELTRA en 3D y reserva una prueba de conducción.">
+  <meta name="theme-color" content="#08080A">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2308080A'/%3E%3Cpath d='M8 10l8 14 8-14' stroke='%23FF5A1F' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/space-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
+  <script>document.documentElement.classList.add('js');</script>
+  <style>
+    @font-face {
+      font-family: "Inter";
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+      src: url("fonts/inter-var.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Space Grotesk";
+      font-style: normal;
+      font-weight: 300 700;
+      font-display: swap;
+      src: url("fonts/space-grotesk-var.woff2") format("woff2");
+    }
+    :root {
+      --bg: #08080A;
+      --surface: #101014;
+      --surface-2: #16161B;
+      --text: #F4F4F5;
+      --muted: #8A8A93;
+      --accent: #FF5A1F;
+      --accent-ink: #1A0A04;
+      --border: rgba(255, 255, 255, .08);
+      --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+      --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+      --container: 1200px;
+      --gutter: 24px;
+      --radius-card: 20px;
+      --radius-input: 12px;
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.65;
+      font-synthesis: none;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+    }
+
+    img, svg, canvas { display: block; max-width: 100%; }
+    a { color: inherit; }
+    button { font: inherit; color: inherit; }
+    h1, h2, h3, p, dl, dd, blockquote, figure { margin: 0; }
+
+    /* Typography refinements */
+    .hero__title, .section__title, .finance__big, .quote blockquote { text-wrap: balance; }
+    .hero__sub, .section__lead, .feature p { text-wrap: pretty; }
+    .model__specs dd, .model__price, .finance__big { font-variant-numeric: tabular-nums; }
+
+    ::selection { background: var(--accent); color: var(--accent-ink); }
+
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+    .skip {
+      position: absolute; left: -9999px; top: 0;
+      background: var(--accent); color: var(--accent-ink);
+      padding: 10px 16px; border-radius: 8px; z-index: 200; font-weight: 600;
+    }
+    .skip:focus { left: 24px; top: 16px; }
+
+    .container {
+      width: min(calc(100% - var(--gutter) * 2), var(--container));
+      margin-inline: auto;
+    }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 12px; font-weight: 500; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--accent);
+    }
+    .eyebrow::before { content: ""; width: 24px; height: 1px; background: currentColor; }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 14px 26px; border-radius: 999px; border: 1px solid transparent;
+      background: var(--accent); color: var(--accent-ink);
+      font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer;
+      transition: transform .2s var(--ease), box-shadow .2s var(--ease), background .2s, border-color .2s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(255, 90, 31, .25); }
+    .btn:active { transform: translateY(0); }
+    .btn--ghost { background: transparent; color: var(--text); border-color: var(--border); }
+    .btn--ghost:hover { border-color: rgba(255, 255, 255, .25); box-shadow: none; }
+    .btn--sm { padding: 10px 18px; font-size: 13px; }
+    .btn[disabled] { opacity: .55; cursor: not-allowed; transform: none; }
+
+    /* ---------- Nav ---------- */
+    .nav {
+      position: fixed; inset: 0 0 auto; z-index: 50;
+      border-bottom: 1px solid transparent;
+      transition: background .2s linear, backdrop-filter .2s linear, border-color .2s linear;
+    }
+    .nav.is-scrolled {
+      background: rgba(8, 8, 10, .72);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border-bottom-color: var(--border);
+    }
+    .nav__inner { display: flex; align-items: center; gap: 32px; padding-block: 18px; }
+    .brand {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--font-display); font-weight: 700; font-size: 20px;
+      letter-spacing: .02em; text-decoration: none;
+    }
+    .brand__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .nav__links { display: flex; gap: 28px; margin-left: auto; }
+    .nav__links a {
+      position: relative; font-size: 14px; color: var(--muted); text-decoration: none;
+      transition: color .2s;
+    }
+    .nav__links a::after {
+      content: ""; position: absolute; left: 0; bottom: -6px; width: 100%; height: 1px;
+      background: var(--accent); transform: scaleX(0); transform-origin: left;
+      transition: transform .25s var(--ease);
+    }
+    .nav__links a:hover { color: var(--text); }
+    .nav__links a:hover::after { transform: scaleX(1); }
+    .nav__toggle {
+      display: none; margin-left: auto;
+      width: 42px; height: 42px; border-radius: 50%;
+      background: transparent; border: 1px solid var(--border); cursor: pointer;
+      place-items: center;
+    }
+    .nav__toggle span { display: block; width: 16px; height: 1.5px; background: var(--text); transition: transform .25s var(--ease), opacity .2s; }
+    .nav__toggle span + span { margin-top: 5px; }
+    .nav__toggle[aria-expanded="true"] span:first-child { transform: translateY(3.25px) rotate(45deg); }
+    .nav__toggle[aria-expanded="true"] span:last-child { transform: translateY(-3.25px) rotate(-45deg); }
+    .nav__mobile {
+      border-top: 1px solid var(--border);
+      background: rgba(8, 8, 10, .96);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      padding: 16px var(--gutter) 28px;
+    }
+    .nav__mobile a {
+      display: block; padding: 14px 0; text-decoration: none;
+      border-bottom: 1px solid var(--border); font-family: var(--font-display); font-size: 20px;
+    }
+    .nav__mobile .btn { margin-top: 20px; width: 100%; }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative; min-height: 100svh;
+      display: flex; align-items: center;
+      padding: 140px 0 96px; overflow: hidden;
+    }
+    .hero__canvas-wrap { position: absolute; inset: 0 0 0 auto; width: 62%; height: 100%; z-index: 0; }
+    .hero__canvas-wrap::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(90deg, var(--bg) 0%, rgba(8, 8, 10, .72) 22%, transparent 58%);
+    }
+    #scene { width: 100%; height: 100%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    #scene.is-grabbing { cursor: grabbing; }
+    .hero__glow {
+      position: absolute; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(720px circle at 62% 42%, rgba(255, 90, 31, .16), transparent 65%),
+        radial-gradient(900px circle at 15% 85%, rgba(77, 107, 255, .08), transparent 70%);
+    }
+    .hero__content { position: relative; z-index: 2; pointer-events: none; }
+    .hero__content > * { max-width: 640px; pointer-events: auto; }
+    .hero__title {
+      font-family: var(--font-display);
+      font-size: clamp(48px, 7.6vw, 104px);
+      font-weight: 700; line-height: .95; letter-spacing: -.04em;
+      margin: 20px 0 24px;
+    }
+    .hero__title em { font-style: normal; color: var(--accent); }
+    .hero__sub { max-width: 480px; color: var(--muted); font-weight: 300; font-size: clamp(16px, 1.4vw, 18px); }
+    .hero__actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px; }
+    .hero__paints { display: flex; align-items: center; gap: 14px; margin-top: 44px; }
+    .hero__paints-label { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+    .swatches { display: flex; gap: 10px; }
+    .swatch {
+      width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+      background: var(--c); border: 1px solid rgba(255, 255, 255, .18);
+      transition: transform .2s var(--ease), box-shadow .2s;
+    }
+    .swatch:hover { transform: scale(1.12); }
+    .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--c); }
+    .hero__meta {
+      position: absolute; left: var(--gutter); bottom: 28px; z-index: 2;
+      display: flex; align-items: center; gap: 12px;
+      font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted);
+    }
+    .hero__meta::before { content: ""; width: 44px; height: 1px; background: var(--muted); opacity: .5; }
+
+    /* ---------- Marquee ---------- */
+    .marquee { overflow: hidden; border-block: 1px solid var(--border); padding: 18px 0; }
+    .marquee__track { display: flex; width: max-content; animation: marquee 32s linear infinite; }
+    .marquee__group { display: flex; align-items: center; gap: 48px; padding-right: 48px; }
+    .marquee__group span {
+      white-space: nowrap; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted);
+    }
+    .marquee__group span::after { content: "·"; margin-left: 48px; color: var(--accent); }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+
+    /* ---------- Sections ---------- */
+    .section { padding: clamp(72px, 10vw, 128px) 0; }
+    .section__head { max-width: 720px; margin-bottom: 56px; }
+    .section__title {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 4.4vw, 56px);
+      font-weight: 600; line-height: 1.02; letter-spacing: -.03em;
+      margin: 18px 0 16px;
+    }
+    .section__lead { color: var(--muted); font-weight: 300; max-width: 560px; }
+
+    /* ---------- Models ---------- */
+    .models { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .model {
+      display: flex; flex-direction: column;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card);
+      overflow: hidden; text-decoration: none;
+      transition: transform .2s var(--ease), border-color .2s, box-shadow .2s;
+    }
+    .model:hover { transform: translateY(-6px); border-color: rgba(255, 90, 31, .45); box-shadow: 0 24px 48px rgba(0, 0, 0, .45); }
+    .model__media {
+      position: relative; aspect-ratio: 4 / 3; overflow: hidden;
+      display: grid; place-items: center;
+      background:
+        radial-gradient(120% 90% at 70% 10%, rgba(255, 90, 31, .14), transparent 55%),
+        linear-gradient(160deg, var(--surface-2), var(--surface));
+    }
+    .model__media::before {
+      content: ""; position: absolute; inset: 0;
+      background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(70% 70% at 50% 50%, #000, transparent 100%);
+      -webkit-mask-image: radial-gradient(70% 70% at 50% 50%, #000, transparent 100%);
+      opacity: .5;
+    }
+    .model__code {
+      font-family: var(--font-display); font-weight: 700; font-size: clamp(72px, 8vw, 112px);
+      line-height: 1; letter-spacing: -.05em;
+      color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, .18);
+    }
+    .model__silhouette { position: absolute; left: 16px; right: 16px; bottom: 14px; color: rgba(255, 255, 255, .28); }
+    .model__tag {
+      position: absolute; top: 16px; left: 16px;
+      font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+      padding: 6px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(8, 8, 10, .55); color: var(--muted);
+    }
+    .model__body { display: flex; flex-direction: column; gap: 18px; padding: 24px; flex: 1; }
+    .model__name { font-family: var(--font-display); font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
+    .model__specs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; }
+    .model__specs div { border-top: 1px solid var(--border); padding-top: 10px; }
+    .model__specs dt { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .model__specs dd { margin: 4px 0 0; font-family: var(--font-display); font-size: 16px; }
+    .model__foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+    .model__price { font-size: 14px; color: var(--muted); }
+    .model__price strong { color: var(--text); font-size: 18px; font-family: var(--font-display); }
+    .model__link { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--accent); }
+    .model:hover .model__link svg { transform: translateX(3px); }
+    .model__link svg { transition: transform .2s var(--ease); }
+
+    /* ---------- Experience ---------- */
+    .experience { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(40px, 6vw, 96px); align-items: start; }
+    .experience__head { position: sticky; top: 120px; }
+    .feature { display: grid; grid-template-columns: 52px 1fr; gap: 20px; padding: 30px 0; border-top: 1px solid var(--border); }
+    .feature:last-child { border-bottom: 1px solid var(--border); }
+    .feature__icon {
+      width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+      background: rgba(255, 90, 31, .1); border: 1px solid rgba(255, 90, 31, .25); color: var(--accent);
+    }
+    .feature h3 { font-family: var(--font-display); font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+    .feature p { color: var(--muted); font-weight: 300; font-size: 15px; margin-top: 6px; max-width: 46ch; }
+
+    /* ---------- Finance ---------- */
+    .finance {
+      border-block: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255, 90, 31, .06), transparent 70%);
+    }
+    .finance__inner { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; flex-wrap: wrap; padding: clamp(56px, 8vw, 96px) 0; }
+    .finance__big {
+      font-family: var(--font-display); font-size: clamp(40px, 6vw, 84px);
+      font-weight: 600; line-height: 1; letter-spacing: -.04em; max-width: 14ch;
+    }
+    .finance__big em { font-style: normal; color: var(--accent); }
+    .finance__list { display: grid; gap: 10px; list-style: none; padding: 0; margin: 0 0 24px; color: var(--muted); font-size: 15px; }
+    .finance__list li { display: flex; gap: 10px; align-items: center; }
+    .finance__list li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex: none; }
+
+    /* ---------- Testimonial ---------- */
+    .quote { max-width: 880px; margin-inline: auto; text-align: center; }
+    .quote blockquote {
+      font-family: var(--font-display); font-size: clamp(24px, 3.2vw, 40px);
+      font-weight: 500; line-height: 1.25; letter-spacing: -.02em;
+    }
+    .quote blockquote::before { content: "“"; color: var(--accent); }
+    .quote blockquote::after { content: "”"; color: var(--accent); }
+    .quote figcaption { margin-top: 24px; color: var(--muted); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+
+    /* ---------- Reserve ---------- */
+    .reserve { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 96px); align-items: start; }
+    .reserve .section__head { margin-bottom: 0; }
+    .form { display: grid; gap: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: clamp(24px, 4vw, 36px); }
+    .field label { display: block; margin-bottom: 8px; font-size: 13px; color: var(--muted); }
+    .input {
+      width: 100%; padding: 14px 16px; color: var(--text);
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-input);
+      font: inherit; transition: border-color .2s, box-shadow .2s;
+    }
+    .input::placeholder { color: rgba(138, 138, 147, .6); }
+    .input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 90, 31, .18); }
+    .input:user-invalid { border-color: #FF6B6B; }
+    select.input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 20px) 55%, calc(100% - 15px) 55%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+    .form__note { font-size: 12px; color: var(--muted); }
+    .form__success {
+      display: flex; gap: 10px; align-items: center;
+      border: 1px solid rgba(125, 242, 156, .3); background: rgba(125, 242, 156, .08); color: #7DF29C;
+      border-radius: var(--radius-input); padding: 12px 14px; font-size: 14px;
+    }
+    .form__success[hidden] { display: none; }
+
+    /* ---------- Footer ---------- */
+    .footer { border-top: 1px solid var(--border); padding: 64px 0 32px; }
+    .footer__grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; }
+    .footer__tag { color: var(--muted); font-size: 14px; max-width: 30ch; margin-top: 14px; font-weight: 300; }
+    .footer h3 { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 0 0 16px; font-weight: 500; }
+    .footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .footer a { color: var(--text); opacity: .8; text-decoration: none; font-size: 14px; transition: opacity .2s, color .2s; }
+    .footer a:hover { opacity: 1; color: var(--accent); }
+    .footer__bottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--border); margin-top: 48px; padding-top: 24px; color: var(--muted); font-size: 12px; }
+
+    /* ---------- Reveal ---------- */
+    html.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease-out, transform .6s var(--ease); transition-delay: var(--d, 0s); }
+    html.js .reveal.in { opacity: 1; transform: none; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1024px) {
+      .hero__canvas-wrap { width: 70%; }
+      .experience { grid-template-columns: 1fr; }
+      .experience__head { position: static; }
+      .footer__grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 860px) {
+      .nav__links, .nav__inner > .btn { display: none; }
+      .nav__toggle { display: grid; }
+      .hero { padding-top: 120px; min-height: auto; }
+      .hero__canvas-wrap { width: 100%; opacity: .5; }
+      .hero__title { max-width: 12ch; }
+      .models { grid-template-columns: 1fr; }
+      .reserve { grid-template-columns: 1fr; }
+      .finance__inner { align-items: flex-start; flex-direction: column; }
+    }
+
+    @media (max-width: 560px) {
+      :root { --gutter: 20px; }
+      .hero { padding-bottom: 72px; }
+      .hero__actions .btn { flex: 1 1 100%; }
+      .hero__meta { display: none; }
+      .model__specs { grid-template-columns: repeat(3, 1fr); }
+      .footer__grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      html.js .reveal { opacity: 1; transform: none; transition: none; }
+      .marquee__track { animation: none; }
+      .btn, .model, .swatch, .nav__links a::after { transition: none; }
+      .btn:hover, .model:hover, .swatch:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+
+  <header class="nav" id="nav">
+    <div class="container nav__inner">
+      <a class="brand" href="#top" aria-label="VELTRA Motors, inicio">VELTRA<span class="brand__dot" aria-hidden="true"></span></a>
+      <nav class="nav__links" aria-label="Principal">
+        <a href="#modelos">Modelos</a>
+        <a href="#experiencia">Experiencia</a>
+        <a href="#financiacion">Financiación</a>
+        <a href="#reservar">Contacto</a>
+      </nav>
+      <a class="btn btn--sm" href="#reservar">Prueba de conducción</a>
+      <button class="nav__toggle" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú">
+        <span></span><span></span>
+      </button>
+    </div>
+    <div class="nav__mobile" id="menu" hidden>
+      <nav aria-label="Menú móvil">
+        <a href="#modelos">Modelos</a>
+        <a href="#experiencia">Experiencia</a>
+        <a href="#financiacion">Financiación</a>
+        <a href="#reservar">Contacto</a>
+        <a class="btn" href="#reservar">Prueba de conducción</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-label="Presentación VELTRA">
+      <div class="hero__canvas-wrap">
+        <canvas id="scene" role="img" tabindex="0" aria-label="Modelo 3D interactivo del VELTRA GT. Arrastra con el mouse o usa las flechas del teclado para girarlo."></canvas>
+      </div>
+      <div class="hero__glow" aria-hidden="true"></div>
+
+      <div class="container hero__content">
+        <p class="eyebrow reveal">Showroom 2026 · VELTRA Motors</p>
+        <h1 class="hero__title reveal" style="--d:.08s">El futuro<br><em>se conduce</em></h1>
+        <p class="hero__sub reveal" style="--d:.16s">Vehículos eléctricos de alto rendimiento, diseñados para sentir cada curva. Configura el tuyo en 3D y resérvalo hoy.</p>
+        <div class="hero__actions reveal" style="--d:.24s">
+          <a class="btn" href="#modelos">Explorar modelos</a>
+          <a class="btn btn--ghost" href="#experiencia">Ver experiencia</a>
+        </div>
+        <div class="hero__paints reveal" style="--d:.32s">
+          <span class="hero__paints-label" id="paint-label">Carrocería</span>
+          <div class="swatches" role="group" aria-labelledby="paint-label">
+            <button class="swatch" style="--c:#FF5A1F" data-color="#FF5A1F" aria-pressed="true" aria-label="Naranja señal"></button>
+            <button class="swatch" style="--c:#2A2A31" data-color="#2A2A31" aria-pressed="false" aria-label="Grafito"></button>
+            <button class="swatch" style="--c:#EDEDEF" data-color="#EDEDEF" aria-pressed="false" aria-label="Blanco glaciar"></button>
+            <button class="swatch" style="--c:#2E5BFF" data-color="#2E5BFF" aria-pressed="false" aria-label="Azul profundo"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__meta" aria-hidden="true">Desliza · Explora · Configura</div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <div class="marquee__group">
+          <span>100% eléctrico</span><span>0–100 en 3.2 s</span><span>620 km de autonomía</span><span>Carga 10–80% en 18 min</span><span>Garantía de batería 8 años</span>
+        </div>
+        <div class="marquee__group">
+          <span>100% eléctrico</span><span>0–100 en 3.2 s</span><span>620 km de autonomía</span><span>Carga 10–80% en 18 min</span><span>Garantía de batería 8 años</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="section" id="modelos">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">La gama</p>
+          <h2 class="section__title">Tres formas de<br>sentir la carretera</h2>
+          <p class="section__lead">Cada modelo comparte la misma arquitectura eléctrica. Cambia el carácter: deportivo, aventura o ciudad.</p>
+        </div>
+
+        <div class="models">
+          <a class="model reveal" href="#reservar" style="--d:0s">
+            <div class="model__media">
+              <span class="model__tag">Deportivo</span>
+              <span class="model__code">GT</span>
+              <svg class="model__silhouette" viewBox="0 0 240 80" fill="none" aria-hidden="true">
+                <path d="M18 56h204" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+                <path d="M52 56c4-14 18-22 42-23l18-9c22-4 44-3 62 6l26 10c12 3 20 8 22 16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M112 33l6-9h30l14 12" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="78" cy="56" r="13" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="174" cy="56" r="13" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div class="model__body">
+              <h3 class="model__name">VELTRA GT</h3>
+              <dl class="model__specs">
+                <div><dt>Potencia</dt><dd>530 cv</dd></div>
+                <div><dt>0–100</dt><dd>3.2 s</dd></div>
+                <div><dt>Autonomía</dt><dd>620 km</dd></div>
+              </dl>
+              <div class="model__foot">
+                <p class="model__price">Desde <strong>$64,900</strong></p>
+                <span class="model__link">Configurar
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <a class="model reveal" href="#reservar" style="--d:.1s">
+            <div class="model__media">
+              <span class="model__tag">SUV</span>
+              <span class="model__code">Terra</span>
+              <svg class="model__silhouette" viewBox="0 0 240 80" fill="none" aria-hidden="true">
+                <path d="M18 56h204" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+                <path d="M44 56c2-16 14-24 38-26l22-10c24-5 48-4 66 6l26 12c10 3 16 9 18 18" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M108 30l4-10h34l16 14" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="76" cy="56" r="14" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="176" cy="56" r="14" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div class="model__body">
+              <h3 class="model__name">VELTRA Terra</h3>
+              <dl class="model__specs">
+                <div><dt>Potencia</dt><dd>420 cv</dd></div>
+                <div><dt>0–100</dt><dd>4.6 s</dd></div>
+                <div><dt>Autonomía</dt><dd>540 km</dd></div>
+              </dl>
+              <div class="model__foot">
+                <p class="model__price">Desde <strong>$52,400</strong></p>
+                <span class="model__link">Configurar
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <a class="model reveal" href="#reservar" style="--d:.2s">
+            <div class="model__media">
+              <span class="model__tag">Compacto</span>
+              <span class="model__code">Nova</span>
+              <svg class="model__silhouette" viewBox="0 0 240 80" fill="none" aria-hidden="true">
+                <path d="M18 56h204" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+                <path d="M56 56c3-14 16-22 40-23l16-9c20-4 40-3 56 6l24 10c12 3 18 8 20 16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M114 33l5-9h28l13 12" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="80" cy="56" r="12" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="172" cy="56" r="12" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div class="model__body">
+              <h3 class="model__name">VELTRA Nova</h3>
+              <dl class="model__specs">
+                <div><dt>Potencia</dt><dd>310 cv</dd></div>
+                <div><dt>0–100</dt><dd>5.4 s</dd></div>
+                <div><dt>Autonomía</dt><dd>480 km</dd></div>
+              </dl>
+              <div class="model__foot">
+                <p class="model__price">Desde <strong>$38,900</strong></p>
+                <span class="model__link">Configurar
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="experiencia">
+      <div class="container experience">
+        <div class="experience__head reveal">
+          <p class="eyebrow">La experiencia</p>
+          <h2 class="section__title">Comprar un auto<br>sin fricción</h2>
+          <p class="section__lead">Del configurador 3D a la entrega en tu puerta. Sin letra pequeña, sin salas de espera.</p>
+        </div>
+
+        <div class="experience__list">
+          <article class="feature reveal" style="--d:0s">
+            <div class="feature__icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" stroke="currentColor" stroke-width="1.5"/></svg>
+            </div>
+            <div>
+              <h3>Configurador 3D en tiempo real</h3>
+              <p>Elige color, llantas y acabados viendo el cambio al instante sobre el modelo real.</p>
+            </div>
+          </article>
+          <article class="feature reveal" style="--d:.06s">
+            <div class="feature__icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M12 7v5l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <div>
+              <h3>Prueba en 48 horas</h3>
+              <p>Reserva online y conduce el modelo que elijas. Lo llevamos a tu puerta si lo prefieres.</p>
+            </div>
+          </article>
+          <article class="feature reveal" style="--d:.12s">
+            <div class="feature__icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            </div>
+            <div>
+              <h3>Carga sin esperas</h3>
+              <p>18 minutos de 10 a 80% en carga rápida. La red de carga pública está incluida en tu compra.</p>
+            </div>
+          </article>
+          <article class="feature reveal" style="--d:.18s">
+            <div class="feature__icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div>
+              <h3>Garantía real</h3>
+              <p>8 años o 160.000 km en batería y motor. Asistencia en carretera 24/7 en todo el país.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="finance" id="financiacion">
+      <div class="container finance__inner">
+        <div class="reveal">
+          <p class="eyebrow">Financiación</p>
+          <h2 class="finance__big" style="margin-top:18px">Tu VELTRA desde <em>$399</em> al mes.</h2>
+        </div>
+        <div class="reveal" style="--d:.1s">
+          <ul class="finance__list">
+            <li>0% de entrada opcional</li>
+            <li>Hasta 84 meses · tasa preferencial</li>
+            <li>Respuesta en 24 horas</li>
+          </ul>
+          <a class="btn" href="#reservar">Simular mi cuota</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <figure class="quote reveal">
+          <blockquote>Reservé el GT un martes y el jueves ya lo estaba probando. El configurador 3D me convenció antes de entrar al showroom.</blockquote>
+          <figcaption>Camila R. · propietaria de VELTRA GT</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="reservar">
+      <div class="container reserve">
+        <div class="section__head reveal">
+          <p class="eyebrow">Reserva</p>
+          <h2 class="section__title">Tu próxima<br>curva empieza aquí</h2>
+          <p class="section__lead">Déjanos tus datos y un asesor te contactará en menos de 24 horas para agendar la prueba de conducción.</p>
+        </div>
+
+        <form class="form reveal" id="reserve-form" style="--d:.1s" novalidate>
+          <div class="field">
+            <label for="name">Nombre</label>
+            <input class="input" id="name" name="name" type="text" autocomplete="name" placeholder="Tu nombre" required minlength="2">
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="tu@email.com" required>
+          </div>
+          <div class="field">
+            <label for="modelo">Modelo de interés</label>
+            <select class="input" id="modelo" name="modelo">
+              <option>VELTRA GT</option>
+              <option>VELTRA Terra</option>
+              <option>VELTRA Nova</option>
+            </select>
+          </div>
+          <button class="btn" type="submit">Reservar prueba</button>
+          <p class="form__success" role="status" aria-live="polite" hidden>¡Listo! Te contactaremos en menos de 24 horas.</p>
+          <p class="form__note">Prototipo de demostración: no se envía información a ningún servidor.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div>
+          <a class="brand" href="#top" aria-label="VELTRA Motors, inicio">VELTRA<span class="brand__dot" aria-hidden="true"></span></a>
+          <p class="footer__tag">Movilidad eléctrica con carácter. Diseñada para quienes conducen, no solo viajan.</p>
+        </div>
+        <div>
+          <h3>Modelos</h3>
+          <ul>
+            <li><a href="#modelos">VELTRA GT</a></li>
+            <li><a href="#modelos">VELTRA Terra</a></li>
+            <li><a href="#modelos">VELTRA Nova</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Compañía</h3>
+          <ul>
+            <li><a href="#experiencia">Experiencia</a></li>
+            <li><a href="#financiacion">Financiación</a></li>
+            <li><a href="#reservar">Contacto</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="#top">Términos</a></li>
+            <li><a href="#top">Privacidad</a></li>
+            <li><a href="#top">Cookies</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <span>© 2026 VELTRA Motors. Marca ficticia de demostración.</span>
+        <span>Prototipo con three.js · Car Concept © Khronos Group (CC-BY 4.0) · HDRI Poly Haven (CC0)</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+
+    const canvas = document.getElementById('scene');
+    const wrap = canvas.parentElement;
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    } catch (error) {
+      canvas.style.display = 'none';
+      throw error;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x08080a, 9, 20);
+
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+    const camBase = new THREE.Vector3(4.6, 2.1, 5.4);
+    camera.position.copy(camBase);
+    camera.lookAt(0, 0.6, 0);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const hdri = await new RGBELoader().loadAsync('assets/studio_small_03_1k.hdr');
+    hdri.mapping = THREE.EquirectangularReflectionMapping;
+    scene.environment = pmrem.fromEquirectangular(hdri).texture;
+    scene.environmentIntensity = 0.9;
+    hdri.dispose();
+    pmrem.dispose();
+
+    const key = new THREE.DirectionalLight(0xfff2e6, 1.1);
+    key.position.set(4, 6, 4);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.camera.near = 1;
+    key.shadow.camera.far = 16;
+    scene.add(key);
+
+    const rim = new THREE.PointLight(0xff5a1f, 16, 12, 2);
+    rim.position.set(-3.5, 2.2, -3);
+    scene.add(rim);
+
+    const cool = new THREE.PointLight(0x4d6bff, 8, 14, 2);
+    cool.position.set(4, 1.5, -4);
+    scene.add(cool);
+
+    scene.add(new THREE.HemisphereLight(0x8fa3ff, 0x08080a, 0.15));
+
+    const car = new THREE.Group();
+    scene.add(car);
+    const paintMaterials = new Set();
+
+    try {
+      const gltf = await new GLTFLoader().loadAsync('assets/CarConcept.glb');
+      const model = gltf.scene;
+
+      const box = new THREE.Box3().setFromObject(model);
+      const size = box.getSize(new THREE.Vector3());
+      const scale = 3.3 / Math.max(size.x, size.z);
+      model.scale.setScalar(scale);
+      box.setFromObject(model);
+      const center = box.getCenter(new THREE.Vector3());
+      model.position.x -= center.x;
+      model.position.z -= center.z;
+      model.position.y -= box.min.y;
+
+      model.traverse((object) => {
+        if (!object.isMesh) return;
+        object.castShadow = true;
+        object.receiveShadow = true;
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        materials.forEach((material) => {
+          if (/^Paint 1/i.test(material.name || '')) paintMaterials.add(material);
+        });
+      });
+
+      const initialPaint = document.querySelector('.swatch[aria-pressed="true"]')?.dataset.color || '#FF5A1F';
+      paintMaterials.forEach((material) => material.color.set(initialPaint));
+
+      car.add(model);
+    } catch (error) {
+      console.error('No se pudo cargar el vehículo 3D', error);
+    }
+
+    const platformTexture = (() => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 512;
+      const ctx = c.getContext('2d');
+      const gradient = ctx.createRadialGradient(256, 256, 40, 256, 256, 256);
+      gradient.addColorStop(0, '#141417');
+      gradient.addColorStop(0.55, '#0a0a0d');
+      gradient.addColorStop(1, '#040405');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 512, 512);
+      const texture = new THREE.CanvasTexture(c);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      return texture;
+    })();
+
+    const platform = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.1, 3.1, 0.06, 64),
+      new THREE.MeshBasicMaterial({ map: platformTexture })
+    );
+    platform.position.y = -0.03;
+    platform.receiveShadow = true;
+    scene.add(platform);
+
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(3.08, 0.008, 8, 128),
+      new THREE.MeshBasicMaterial({ color: 0xff5a1f })
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.002;
+    scene.add(ring);
+
+    const floor = new THREE.Mesh(
+      new THREE.CircleGeometry(9, 64),
+      new THREE.MeshBasicMaterial({ color: 0x050506 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.06;
+    scene.add(floor);
+
+    const shadowCatcher = new THREE.Mesh(
+      new THREE.CircleGeometry(3.05, 64),
+      new THREE.ShadowMaterial({ opacity: 0.5 })
+    );
+    shadowCatcher.rotation.x = -Math.PI / 2;
+    shadowCatcher.position.y = 0.004;
+    shadowCatcher.receiveShadow = true;
+    scene.add(shadowCatcher);
+
+    const resize = () => {
+      const width = wrap.clientWidth;
+      const height = wrap.clientHeight;
+      if (!width || !height) return;
+      const narrow = width / height < 1;
+      camera.fov = narrow ? 42 : 32;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      if (narrow) camBase.set(6.2, 3, 7);
+      else camBase.set(5.2, 2.4, 6.1);
+      renderer.setSize(width, height, false);
+    };
+    new ResizeObserver(resize).observe(wrap);
+    resize();
+
+    const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+    window.addEventListener('pointermove', (event) => {
+      pointer.tx = (event.clientX / window.innerWidth - 0.5) * 2;
+      pointer.ty = (event.clientY / window.innerHeight - 0.5) * 2;
+    }, { passive: true });
+
+    let scrollRotation = 0;
+    window.addEventListener('scroll', () => {
+      scrollRotation = Math.min(window.scrollY / window.innerHeight, 1) * Math.PI * 0.8;
+    }, { passive: true });
+
+    window.addEventListener('veltra:paint', (event) => {
+      if (!/^#[0-9A-Fa-f]{6}$/.test(event.detail)) return;
+      paintMaterials.forEach((material) => material.color.set(event.detail));
+    });
+
+    let heroVisible = true;
+    new IntersectionObserver(([entry]) => { heroVisible = entry.isIntersecting; }, { threshold: 0 }).observe(wrap);
+
+    const clock = new THREE.Clock();
+    let baseRotation = 0.4;
+    let userRotation = 0;
+    let idleUntil = 0;
+    const drag = { active: false, lastX: 0, velocity: 0 };
+
+    canvas.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      window.getSelection()?.removeAllRanges();
+      drag.active = true;
+      drag.lastX = event.clientX;
+      drag.velocity = 0;
+      try { canvas.setPointerCapture(event.pointerId); } catch { /* pointer may be synthetic or already gone */ }
+      canvas.classList.add('is-grabbing');
+    });
+
+    canvas.addEventListener('pointermove', (event) => {
+      if (!drag.active) return;
+      const dx = event.clientX - drag.lastX;
+      drag.lastX = event.clientX;
+      userRotation += dx * 0.006;
+      drag.velocity = dx * 0.006;
+      idleUntil = performance.now() / 1000 + 2.5;
+    });
+
+    const endDrag = () => {
+      drag.active = false;
+      canvas.classList.remove('is-grabbing');
+    };
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+
+    canvas.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      userRotation += event.key === 'ArrowLeft' ? -0.18 : 0.18;
+      idleUntil = performance.now() / 1000 + 2.5;
+    });
+
+    function tick() {
+      requestAnimationFrame(tick);
+      if (!heroVisible) return;
+
+      const t = clock.getElapsedTime();
+      const now = performance.now() / 1000;
+      pointer.x += (pointer.tx - pointer.x) * 0.05;
+      pointer.y += (pointer.ty - pointer.y) * 0.05;
+
+      if (!drag.active) {
+        userRotation += drag.velocity;
+        drag.velocity *= 0.94;
+        if (Math.abs(drag.velocity) < 0.0002) drag.velocity = 0;
+      }
+
+      if (motionQuery.matches) {
+        car.rotation.y = 0.4 + scrollRotation + userRotation;
+      } else {
+        if (!drag.active && now > idleUntil) baseRotation += 0.0025;
+        car.rotation.y = baseRotation + scrollRotation + userRotation;
+        car.position.y = Math.sin(t * 0.9) * 0.015;
+      }
+
+      camera.position.x = camBase.x + pointer.x * 0.35;
+      camera.position.y = camBase.y - pointer.y * 0.15;
+      camera.lookAt(0, 0.6, 0);
+
+      renderer.render(scene, camera);
+    }
+    tick();
+  </script>
+
+  <script>
+    (() => {
+      const nav = document.getElementById('nav');
+      const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 40);
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      const toggle = document.querySelector('.nav__toggle');
+      const menu = document.getElementById('menu');
+      const setMenu = (open) => {
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+        menu.hidden = !open;
+      };
+      toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+      menu.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
+      window.addEventListener('keydown', (event) => { if (event.key === 'Escape') setMenu(false); });
+
+      const revealObserver = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            revealObserver.unobserve(entry.target);
+          }
+        }
+      }, { threshold: 0.15, rootMargin: '0px 0px -40px' });
+      document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+
+      const swatches = document.querySelectorAll('.swatch');
+      swatches.forEach((swatch) => {
+        swatch.addEventListener('click', () => {
+          swatches.forEach((other) => {
+            const active = other === swatch;
+            other.classList.toggle('is-active', active);
+            other.setAttribute('aria-pressed', String(active));
+          });
+          window.dispatchEvent(new CustomEvent('veltra:paint', { detail: swatch.dataset.color }));
+        });
+      });
+
+      const form = document.getElementById('reserve-form');
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+        form.querySelector('.form__success').hidden = false;
+        form.querySelector('button[type="submit"]').disabled = true;
+      });
+    })();
+  </script>
+</body>
+</html>
